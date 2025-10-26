@@ -1,12 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
+import java.util.Locale;
+import java.util.Date;
 
-/**
- *
- * @author aldy
- */
 public class HitungHariForm extends javax.swing.JFrame {
 
     /**
@@ -14,6 +13,21 @@ public class HitungHariForm extends javax.swing.JFrame {
      */
     public HitungHariForm() {
         initComponents();
+        
+        // Isi pilihan bulan
+    cmbBulan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    }));
+
+    // Set tahun default ke tahun sekarang
+    spnTahun.setValue(LocalDate.now().getYear());
+
+    // Kosongkan semua hasil
+    txtJumlahHari.setEditable(false);
+    txtHariPertama.setEditable(false);
+    txtHariTerakhir.setEditable(false);
+    txtSelisih.setEditable(false);
     }
 
     /**
@@ -45,7 +59,7 @@ public class HitungHariForm extends javax.swing.JFrame {
         dateSelesai = new com.toedter.calendar.JDateChooser();
         btnSelisih = new javax.swing.JButton();
         jLabel8 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtSelisih = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -57,6 +71,12 @@ public class HitungHariForm extends javax.swing.JFrame {
 
         jLabel2.setText("Masukkan Tahun");
 
+        spnTahun.addChangeListener(new javax.swing.event.ChangeListener() {
+            public void stateChanged(javax.swing.event.ChangeEvent evt) {
+                spnTahunStateChanged(evt);
+            }
+        });
+
         btnHitung.setText("Hitung");
         btnHitung.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -65,6 +85,11 @@ public class HitungHariForm extends javax.swing.JFrame {
         });
 
         btnReset.setText("Reset");
+        btnReset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnResetActionPerformed(evt);
+            }
+        });
 
         jLabel3.setText("Hasil");
 
@@ -142,6 +167,11 @@ public class HitungHariForm extends javax.swing.JFrame {
         jLabel7.setText("Tanggal Kedua");
 
         btnSelisih.setText("Hitung Selisih");
+        btnSelisih.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSelisihActionPerformed(evt);
+            }
+        });
 
         jLabel8.setText("Hasil Selisih");
 
@@ -160,7 +190,7 @@ public class HitungHariForm extends javax.swing.JFrame {
                     .addComponent(btnSelisih)
                     .addComponent(dateMulai, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(dateSelesai, javax.swing.GroupLayout.DEFAULT_SIZE, 130, Short.MAX_VALUE)
-                    .addComponent(jTextField1))
+                    .addComponent(txtSelisih))
                 .addContainerGap(33, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
@@ -179,7 +209,7 @@ public class HitungHariForm extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel8)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtSelisih, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -207,8 +237,58 @@ public class HitungHariForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnHitungActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHitungActionPerformed
-        // TODO add your handling code here:
+    int bulan = cmbBulan.getSelectedIndex() + 1;
+    int tahun = (Integer) spnTahun.getValue();
+
+    // Menggunakan YearMonth untuk menghitung jumlah hari dalam bulan & tahun tertentu
+    YearMonth ym = YearMonth.of(tahun, bulan);
+    int jumlahHari = ym.lengthOfMonth();
+
+    // Ambil hari pertama dan terakhir
+    LocalDate firstDay = ym.atDay(1);
+    LocalDate lastDay = ym.atEndOfMonth();
+
+    // Tampilkan hasil ke JTextField
+    txtJumlahHari.setText(jumlahHari + " hari");
+    txtHariPertama.setText(firstDay.getDayOfWeek().getDisplayName(TextStyle.FULL, new Locale("id")));
+    txtHariTerakhir.setText(lastDay.getDayOfWeek().getDisplayName(TextStyle.FULL, new Locale("id")));
     }//GEN-LAST:event_btnHitungActionPerformed
+
+    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
+    cmbBulan.setSelectedIndex(0);
+    spnTahun.setValue(LocalDate.now().getYear());
+
+    txtJumlahHari.setText("");
+    txtHariPertama.setText("");
+    txtHariTerakhir.setText("");
+    txtSelisih.setText("");
+
+    dateMulai.setDate(null);
+    dateSelesai.setDate(null);
+    }//GEN-LAST:event_btnResetActionPerformed
+
+    private void btnSelisihActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSelisihActionPerformed
+    Date tglAwal = dateMulai.getDate();
+    Date tglAkhir = dateSelesai.getDate();
+
+    if (tglAwal == null || tglAkhir == null) {
+        txtSelisih.setText("Pilih kedua tanggal terlebih dahulu!");
+        return;
+    }
+
+    // Ubah Date → LocalDate
+    LocalDate mulai = tglAwal.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+    LocalDate selesai = tglAkhir.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+    // Hitung selisih hari
+    long selisih = ChronoUnit.DAYS.between(mulai, selesai);
+
+    txtSelisih.setText(Math.abs(selisih) + " hari");
+    }//GEN-LAST:event_btnSelisihActionPerformed
+
+    private void spnTahunStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_spnTahunStateChanged
+         System.out.println("Tahun diubah menjadi " + spnTahun.getValue());
+    }//GEN-LAST:event_spnTahunStateChanged
 
     /**
      * @param args the command line arguments
@@ -262,10 +342,10 @@ public class HitungHariForm extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JTextField jTextField1;
     private javax.swing.JSpinner spnTahun;
     private javax.swing.JTextField txtHariPertama;
     private javax.swing.JTextField txtHariTerakhir;
     private javax.swing.JTextField txtJumlahHari;
+    private javax.swing.JTextField txtSelisih;
     // End of variables declaration//GEN-END:variables
 }
